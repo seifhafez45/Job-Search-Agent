@@ -74,7 +74,6 @@ const NAV_LINKS = [
   ["dashboard.html", "Dashboard"],
   ["cv-upload.html", "CV Upload"],
   ["job-search.html", "Job Search"],
-  ["job-rag.html", "Semantic Job Search"],
   ["skill-gap.html", "Skill Gap"],
   ["applications.html", "Applications"],
   ["tailoring.html", "Cover Letter"],
