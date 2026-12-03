@@ -5,6 +5,7 @@ runs the agent's full loop (this is what makes it an 'agent' rather than a
 single LLM call — it plans, acts, evaluates, and re-plans across turns).
 """
 import json
+from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -17,8 +18,10 @@ from app.interview_agent.nudge import decide_next_action
 MAX_ATTEMPTS_PER_DAY = 3  # forces advance past a stuck 'repeat_topic' loop (e.g. a scoring bug)
 
 
-def start_session(db: Session, user_id: int, target_role: str, days: int) -> PracticeSession:
-    plan = build_plan(db, user_id, target_role, days)
+def start_session(
+    db: Session, user_id: int, target_role: str, days: int, job_description: Optional[str] = None
+) -> PracticeSession:
+    plan = build_plan(db, user_id, target_role, days, job_description)
     session = PracticeSession(user_id=user_id, target_role=target_role, plan_json=json.dumps(plan))
     db.add(session)
     db.commit()

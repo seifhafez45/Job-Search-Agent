@@ -13,7 +13,9 @@ router = APIRouter()
 
 @router.post("/start")
 def start(payload: StartPlanRequest, db: Session = Depends(get_db), user=Depends(get_current_user)):
-    session = agent_state.start_session(db, user.id, payload.target_role, payload.days)
+    session = agent_state.start_session(
+        db, user.id, payload.target_role, payload.days, payload.job_description
+    )
     return {"session_id": session.id, "plan": session.plan_json}
 
 

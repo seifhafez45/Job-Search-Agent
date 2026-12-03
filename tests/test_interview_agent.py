@@ -131,3 +131,45 @@ def test_get_current_topic_resources_survives_rag_failure(db_session, monkeypatc
     result = agent_state.get_current_topic_resources(session)
 
     assert result == {"topic": "SQL fundamentals", "resources": []}
+
+
+def _make_user(db_session, email="role-prep@example.com"):
+    user = User(email=email, hashed_password="x")
+    db_session.add(user)
+    db_session.commit()
+    return user
+
+
+def test_start_session_without_job_description_omits_it_from_prompt(db_session, mock_llm):
+    user = _make_user(db_session)
+    mock_llm.return_value = json.dumps({"days": [{"day_number": 1, "topic": "SQL", "focus_areas": ["joins"]}]})
+
+    agent_state.start_session(db_session, user.id, "Backend Engineer", 1)
+
+    assert "SPECIFIC JOB REQUIREMENTS" not in mock_llm.calls[-1]["user_prompt"]
+
+
+def test_start_session_with_job_description_includes_it_in_prompt(db_session, mock_llm):
+    user = _make_user(db_session)
+    mock_llm.return_value = json.dumps({"days": [{"day_number": 1, "topic": "SQL", "focus_areas": ["joins"]}]})
+
+    agent_state.start_session(
+        db_session, user.id, "Backend Engineer", 1,
+        job_description="Must know FastAPI, PostgreSQL, and Docker.",
+    )
+
+    sent_prompt = mock_llm.calls[-1]["user_prompt"]
+    assert "SPECIFIC JOB REQUIREMENTS" in sent_prompt
+    assert "Must know FastAPI, PostgreSQL, and Docker." in sent_prompt
+
+
+def test_start_session_stores_the_generated_plan(db_session, mock_llm):
+    user = _make_user(db_session)
+    plan = {"days": [{"day_number": 1, "topic": "SQL", "focus_areas": ["joins"]}]}
+    mock_llm.return_value = json.dumps(plan)
+
+    session = agent_state.start_session(db_session, user.id, "Backend Engineer", 1)
+
+    assert json.loads(session.plan_json) == plan
+    assert session.current_day == 1
+    assert session.status == "active"
