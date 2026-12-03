@@ -13,6 +13,7 @@ class Application(Base):
     job_title = Column(String)
     company = Column(String)
     job_url = Column(String)
+    job_description = Column(Text, nullable=True)  # full posting text, so skill-gap/cover-letter/interview steps share one source instead of each needing it retyped
     status = Column(String, default="saved")  # saved -> applied -> interviewing -> offer/rejected
     tailored_resume_path = Column(String, nullable=True)
     cover_letter_text = Column(Text, nullable=True)

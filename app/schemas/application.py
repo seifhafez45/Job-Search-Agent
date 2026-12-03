@@ -11,6 +11,7 @@ class ApplicationCreate(BaseModel):
     job_title: str
     company: str
     job_url: Optional[str] = None
+    job_description: Optional[str] = None
     status: Status = "saved"
 
 
@@ -26,6 +27,7 @@ class ApplicationOut(BaseModel):
     job_title: str
     company: str
     job_url: Optional[str] = None
+    job_description: Optional[str] = None
     status: str
     applied_at: Optional[datetime] = None
     last_updated: Optional[datetime] = None
