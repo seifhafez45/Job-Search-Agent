@@ -278,6 +278,11 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 
 .flow-section { opacity: 1; transition: opacity 0.2s ease; }
 .flow-section.hidden { display: none; }
+.flow-section.reveal { animation: reveal 0.35s ease; }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 .spinner {
   display: inline-block;

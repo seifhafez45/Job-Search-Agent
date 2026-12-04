@@ -51,7 +51,7 @@ async function runApplyAndPrepare(index) {
   pipelineResult.classList.add("hidden");
   showMsg(
     pipelineMsg,
-    "Analyzing fit, writing your cover letter, and building an interview plan — this calls the LLM a few times, so it can take 20-40 seconds…",
+    "Analyzing your fit, writing your cover letter, and building your interview plan — this can take 20-40 seconds…",
     "info"
   );
 
@@ -118,9 +118,6 @@ async function runSearch() {
 
   const location = document.getElementById("location").value;
   if (location) params.set("location", location);
-
-  const country = document.getElementById("country").value;
-  if (country) params.set("country", country);
 
   const datePosted = document.getElementById("date-posted").value;
   if (datePosted) params.set("date_posted", datePosted);

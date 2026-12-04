@@ -42,16 +42,8 @@
         <h3 style="margin-top:0;">Jobs matching "<span id="matched-title"></span>"</h3>
         <details>
           <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);">Refine search</summary>
-          <div class="row" style="margin-top:10px;">
-            <div>
-              <label for="refine-location">Location</label>
-              <input type="text" id="refine-location" placeholder="e.g. London" />
-            </div>
-            <div>
-              <label for="refine-country">Country code</label>
-              <input type="text" id="refine-country" value="gb" />
-            </div>
-          </div>
+          <label for="refine-location" style="margin-top:10px;">Location</label>
+          <input type="text" id="refine-location" placeholder="e.g. London" />
           <div class="checkbox-row">
             <input type="checkbox" id="refine-remote" />
             <label for="refine-remote">Remote only</label>
@@ -66,7 +58,7 @@
     <!-- Step 3 -->
     <section id="step-3" class="flow-section hidden">
       <div class="card" id="pipeline-progress">
-        <p style="margin:0;"><span class="spinner"></span>Analyzing fit, writing your cover letter, and building your interview plan — this calls the LLM a few times, so it can take 20-40 seconds…</p>
+        <p style="margin:0;"><span class="spinner"></span>Analyzing your fit, writing your cover letter, and building your interview plan — this can take 20-40 seconds…</p>
       </div>
       <div class="card hidden" id="pipeline-result"></div>
     </section>

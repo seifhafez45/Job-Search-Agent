@@ -9,8 +9,14 @@ let currentJobs = [];
 function setStep(n) {
   for (let i = 1; i <= 3; i++) {
     const indicator = document.getElementById(`step-indicator-${i}`);
+    const dot = indicator.querySelector(".dot");
     indicator.classList.remove("active", "done");
-    if (i < n) indicator.classList.add("done");
+    if (i < n) {
+      indicator.classList.add("done");
+      dot.textContent = "✓";
+    } else {
+      dot.textContent = i;
+    }
     if (i === n) indicator.classList.add("active");
   }
   for (let i = 1; i <= 2; i++) {
@@ -20,7 +26,11 @@ function setStep(n) {
 }
 
 function showSection(id) {
-  document.getElementById(id).classList.remove("hidden");
+  const section = document.getElementById(id);
+  section.classList.remove("hidden");
+  section.classList.remove("reveal");
+  void section.offsetWidth; // restart the animation if this section was shown before
+  section.classList.add("reveal");
 }
 
 /* ---------- Step 1: CV upload ---------- */
@@ -109,8 +119,6 @@ async function runSearch() {
   params.set("keyword", matchedTitle);
   const location = document.getElementById("refine-location").value;
   if (location) params.set("location", location);
-  const country = document.getElementById("refine-country").value;
-  if (country) params.set("country", country);
   params.set("remote", document.getElementById("refine-remote").checked ? "true" : "false");
   params.set("results_per_page", "20");
 
@@ -182,7 +190,9 @@ async function runApplyAndPrepare(index) {
     pipelineProgress.classList.add("hidden");
     pipelineResult.classList.remove("hidden");
     setStep(3);
-    document.getElementById("step-indicator-3").classList.add("done");
+    const step3 = document.getElementById("step-indicator-3");
+    step3.classList.add("done");
+    step3.querySelector(".dot").textContent = "✓";
   } catch (err) {
     pipelineProgress.innerHTML = `<div class="msg error">${err.message}</div>`;
   }

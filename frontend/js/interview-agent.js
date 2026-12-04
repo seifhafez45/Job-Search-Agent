@@ -79,15 +79,16 @@ document.getElementById("start-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   hideMsg(startMsg);
   startBtn.disabled = true;
-  startBtn.textContent = "Starting… (this calls the LLM, can take a few seconds)";
+  startBtn.textContent = "Starting… (can take a few seconds)";
 
   const target_role = document.getElementById("target-role").value;
   const days = Number(document.getElementById("days").value) || 5;
+  const job_description = document.getElementById("job-requirements").value || null;
 
   try {
     const data = await api("/interview-prep/start", {
       method: "POST",
-      body: { target_role, days },
+      body: { target_role, days, job_description },
     });
     session = {
       id: data.session_id,

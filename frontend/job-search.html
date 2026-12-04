@@ -36,19 +36,8 @@
           <summary style="cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted);">
             Advanced filters
           </summary>
-          <div class="row" style="margin-top: 10px;">
-            <div>
-              <label for="country">Country code</label>
-              <input type="text" id="country" value="gb" />
-              <p class="subtitle" style="margin: 4px 0 0; font-size: 12px;">
-                Which country's job market to search (e.g. gb, us, fr) — not supported for every country.
-              </p>
-            </div>
-            <div>
-              <label for="results-per-page">Results per page</label>
-              <input type="number" id="results-per-page" value="20" min="1" max="50" />
-            </div>
-          </div>
+          <label for="results-per-page">Results per page</label>
+          <input type="number" id="results-per-page" value="20" min="1" max="50" />
           <label for="date-posted">Posted within (days)</label>
           <input type="number" id="date-posted" min="1" max="90" placeholder="leave blank for any time" />
         </details>
