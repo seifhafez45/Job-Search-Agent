@@ -1,12 +1,41 @@
 requireAuth();
 renderNav();
 
+const FLOW_KEY = "dashboard_flow";
+
 let matchedTitle = null;
 let currentJobs = [];
+let lastPipelineResult = null;
+let currentStep = 1;
+
+/* ---------- Persisting progress across page loads/navigation ---------- */
+
+function saveFlow() {
+  localStorage.setItem(
+    FLOW_KEY,
+    JSON.stringify({ step: currentStep, matchedTitle, currentJobs, lastPipelineResult })
+  );
+}
+
+function clearFlow() {
+  localStorage.removeItem(FLOW_KEY);
+  window.location.reload();
+}
+
+function loadFlow() {
+  const raw = localStorage.getItem(FLOW_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (_) {
+    return null;
+  }
+}
 
 /* ---------- Stepper helpers ---------- */
 
 function setStep(n) {
+  currentStep = n;
   for (let i = 1; i <= 3; i++) {
     const indicator = document.getElementById(`step-indicator-${i}`);
     const dot = indicator.querySelector(".dot");
@@ -25,12 +54,20 @@ function setStep(n) {
   }
 }
 
-function showSection(id) {
+function markStepIndicatorDone(n) {
+  const indicator = document.getElementById(`step-indicator-${n}`);
+  indicator.classList.add("done");
+  indicator.querySelector(".dot").textContent = "✓";
+}
+
+function showSection(id, animate = true) {
   const section = document.getElementById(id);
   section.classList.remove("hidden");
-  section.classList.remove("reveal");
-  void section.offsetWidth; // restart the animation if this section was shown before
-  section.classList.add("reveal");
+  if (animate) {
+    section.classList.remove("reveal");
+    void section.offsetWidth; // restart the animation if this section was shown before
+    section.classList.add("reveal");
+  }
 }
 
 /* ---------- Step 1: CV upload ---------- */
@@ -65,6 +102,7 @@ document.getElementById("upload-form").addEventListener("submit", async (e) => {
 
     showMsg(uploadMsg, "Resume parsed. Searching for matching jobs…", "success");
     document.getElementById("matched-title").textContent = matchedTitle;
+    saveFlow();
     setStep(2);
     showSection("step-2");
     document.getElementById("step-2").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -84,6 +122,7 @@ const jobResultsEl = document.getElementById("job-results");
 
 function renderJobs(jobs) {
   currentJobs = jobs;
+  saveFlow();
   if (!jobs.length) {
     jobResultsEl.innerHTML = `<p class="empty-state">No jobs found. Try "Refine search" for a broader location or no remote filter.</p>`;
     return;
@@ -140,6 +179,27 @@ document.getElementById("refine-btn").addEventListener("click", (e) => {
 const pipelineProgress = document.getElementById("pipeline-progress");
 const pipelineResult = document.getElementById("pipeline-result");
 
+function renderPipelineResult(result) {
+  pipelineResult.innerHTML = `
+    <h3 style="margin-top:0;">You're all set — application tracked as "<span class="pill success">${result.status}</span>"</h3>
+    <p class="subtitle"><a href="applications.html">View in Applications →</a></p>
+
+    <h3 style="margin-bottom:4px;">Fit Analysis</h3>
+    <div class="result-box"><strong>Matched:</strong> ${result.matched_skills.join(", ") || "—"}<br>
+    <strong>Missing:</strong> ${result.missing_skills.join(", ") || "—"}</div>
+    <div class="result-box" id="fit-summary"></div>
+
+    <h3 style="margin-bottom:4px;">Cover Letter</h3>
+    <div class="result-box" id="cover-letter"></div>
+
+    <p style="margin-top:16px;"><a href="interview-agent.html"><button>Continue to Interview Prep →</button></a></p>
+  `;
+  renderMarkdown(document.getElementById("fit-summary"), result.fit_summary);
+  renderMarkdown(document.getElementById("cover-letter"), result.cover_letter);
+  pipelineProgress.classList.add("hidden");
+  pipelineResult.classList.remove("hidden");
+}
+
 async function runApplyAndPrepare(index) {
   const job = currentJobs[index];
 
@@ -147,6 +207,7 @@ async function runApplyAndPrepare(index) {
   showSection("step-3");
   pipelineResult.classList.add("hidden");
   pipelineProgress.classList.remove("hidden");
+  pipelineProgress.innerHTML = `<p style="margin:0;"><span class="spinner"></span>Analyzing your fit, writing your cover letter, and building your interview plan — this can take 20-40 seconds…</p>`;
   document.getElementById("step-3").scrollIntoView({ behavior: "smooth", block: "start" });
 
   try {
@@ -170,30 +231,42 @@ async function runApplyAndPrepare(index) {
       })
     );
 
-    pipelineResult.innerHTML = `
-      <h3 style="margin-top:0;">You're all set — application tracked as "<span class="pill success">${result.status}</span>"</h3>
-      <p class="subtitle"><a href="applications.html">View in Applications →</a></p>
-
-      <h3 style="margin-bottom:4px;">Fit Analysis</h3>
-      <div class="result-box"><strong>Matched:</strong> ${result.matched_skills.join(", ") || "—"}<br>
-      <strong>Missing:</strong> ${result.missing_skills.join(", ") || "—"}</div>
-      <div class="result-box" id="fit-summary"></div>
-
-      <h3 style="margin-bottom:4px;">Cover Letter</h3>
-      <div class="result-box" id="cover-letter"></div>
-
-      <p style="margin-top:16px;"><a href="interview-agent.html"><button>Continue to Interview Prep →</button></a></p>
-    `;
-    renderMarkdown(document.getElementById("fit-summary"), result.fit_summary);
-    renderMarkdown(document.getElementById("cover-letter"), result.cover_letter);
-
-    pipelineProgress.classList.add("hidden");
-    pipelineResult.classList.remove("hidden");
+    lastPipelineResult = result;
+    renderPipelineResult(result);
     setStep(3);
-    const step3 = document.getElementById("step-indicator-3");
-    step3.classList.add("done");
-    step3.querySelector(".dot").textContent = "✓";
+    markStepIndicatorDone(3);
+    saveFlow();
   } catch (err) {
     pipelineProgress.innerHTML = `<div class="msg error">${err.message}</div>`;
+  }
+}
+
+/* ---------- "Start over" ---------- */
+
+document.getElementById("start-over-btn").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (confirm("Start a new flow? This won't delete anything already tracked in Applications.")) {
+    clearFlow();
+  }
+});
+
+/* ---------- Restore progress on page load ---------- */
+
+const saved = loadFlow();
+if (saved && saved.step >= 2 && saved.matchedTitle) {
+  matchedTitle = saved.matchedTitle;
+  currentJobs = saved.currentJobs || [];
+  document.getElementById("matched-title").textContent = matchedTitle;
+  showSection("step-2", false);
+  renderJobs(currentJobs);
+
+  if (saved.step >= 3 && saved.lastPipelineResult) {
+    lastPipelineResult = saved.lastPipelineResult;
+    showSection("step-3", false);
+    renderPipelineResult(lastPipelineResult);
+    setStep(3);
+    markStepIndicatorDone(3);
+  } else {
+    setStep(2);
   }
 }
