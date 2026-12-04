@@ -70,8 +70,10 @@ async function api(path, { method = "GET", body, auth = true, isForm = false } =
   return data;
 }
 
-const NAV_LINKS = [
-  ["dashboard.html", "Dashboard"],
+/* Standalone tool pages, tucked into the "Tools" dropdown rather than
+   shown as a row of tabs — the guided flow on dashboard.html is the main
+   way through the app now. */
+const TOOL_LINKS = [
   ["cv-upload.html", "CV Upload"],
   ["job-search.html", "Job Search"],
   ["skill-gap.html", "Skill Gap"],
@@ -86,17 +88,30 @@ function renderNav() {
   if (!mount) return;
 
   const here = window.location.pathname.split("/").pop();
-  const links = NAV_LINKS.map(
-    ([href, label]) =>
-      `<a href="${href}" class="${href === here ? "active" : ""}">${label}</a>`
+  const toolLinks = TOOL_LINKS.map(
+    ([href, label]) => `<a href="${href}">${label}</a>`
   ).join("");
 
   mount.innerHTML = `
-    ${links}
+    <a class="brand" href="dashboard.html">Job Search Agent</a>
     <span class="spacer"></span>
+    <div class="nav-dropdown" id="tools-dropdown">
+      <a href="tools.html" id="tools-toggle" class="${here === "tools.html" ? "active" : ""}">Tools ▾</a>
+      <div class="nav-dropdown-panel">${toolLinks}</div>
+    </div>
     <span class="user-email">${getEmail()}</span>
     <button class="secondary" id="logout-btn" style="margin-top:0;">Log out</button>
   `;
+
+  const dropdown = document.getElementById("tools-dropdown");
+  const toggle = document.getElementById("tools-toggle");
+  toggle.addEventListener("click", (e) => {
+    e.preventDefault();
+    dropdown.classList.toggle("open");
+  });
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target)) dropdown.classList.remove("open");
+  });
 
   document.getElementById("logout-btn").addEventListener("click", () => {
     clearSession();

@@ -3,62 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — Job Search Agent</title>
+  <title>Job Search Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <nav id="nav"></nav>
   <main>
-    <h1>Dashboard</h1>
-    <p class="subtitle">Pick a feature to try.</p>
+    <h1>Let's find your next role</h1>
+    <p class="subtitle">Upload your CV and the agent takes it from there: matching jobs, a tailored cover letter, and a personalized interview plan.</p>
 
-    <div class="card">
-      <h3 style="margin-top:0;">CV Upload</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Upload a resume and extract a structured profile from it.</p>
-      <a href="cv-upload.html"><button>Open</button></a>
+    <div class="stepper">
+      <div class="step-indicator active" id="step-indicator-1"><span class="dot">1</span>&nbsp;Upload CV</div>
+      <div class="step-connector" id="connector-1"></div>
+      <div class="step-indicator" id="step-indicator-2"><span class="dot">2</span>&nbsp;Pick a job</div>
+      <div class="step-connector" id="connector-2"></div>
+      <div class="step-indicator" id="step-indicator-3"><span class="dot">3</span>&nbsp;Ready to go</div>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0;">Job Search</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Search real job postings by keyword and filters.</p>
-      <a href="job-search.html"><button>Open</button></a>
-    </div>
+    <!-- Step 1 -->
+    <section id="step-1" class="flow-section">
+      <div class="card">
+        <h3 style="margin-top:0;">Upload your CV</h3>
+        <p class="subtitle" style="margin-bottom:10px;">PDF or DOCX. We'll extract your profile and suggest a job search automatically.</p>
+        <form id="upload-form">
+          <input type="file" id="file" accept=".pdf,.docx" required />
+          <button type="submit" id="upload-btn">Upload &amp; Continue</button>
+        </form>
+        <div id="upload-msg" class="msg hidden"></div>
+      </div>
+    </section>
 
-    <div class="card">
-      <h3 style="margin-top:0;">Skill Gap Analysis</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Compare your profile against a job description.</p>
-      <a href="skill-gap.html"><button>Open</button></a>
-    </div>
+    <!-- Step 2 -->
+    <section id="step-2" class="flow-section hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Jobs matching "<span id="matched-title"></span>"</h3>
+        <details>
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);">Refine search</summary>
+          <div class="row" style="margin-top:10px;">
+            <div>
+              <label for="refine-location">Location</label>
+              <input type="text" id="refine-location" placeholder="e.g. London" />
+            </div>
+            <div>
+              <label for="refine-country">Country code</label>
+              <input type="text" id="refine-country" value="gb" />
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="refine-remote" />
+            <label for="refine-remote">Remote only</label>
+          </div>
+          <button id="refine-btn" class="secondary">Re-search</button>
+        </details>
+        <div id="job-msg" class="msg hidden" style="margin-top:12px;"></div>
+        <div id="job-results"></div>
+      </div>
+    </section>
 
-    <div class="card">
-      <h3 style="margin-top:0;">Application Tracker</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Track jobs you've applied to and their status.</p>
-      <a href="applications.html"><button>Open</button></a>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;">Cover Letter Generator</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Generate a tailored cover letter for a tracked application.</p>
-      <a href="tailoring.html"><button>Open</button></a>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;">Career Resources Q&amp;A (RAG)</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Ask a study question, get an answer grounded in real sources.</p>
-      <a href="career-rag.html"><button>Open</button></a>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;">Interview Prep Agent</h3>
-      <p class="subtitle" style="margin-bottom:8px;">Get a personalized study plan and practice mock interview questions.</p>
-      <a href="interview-agent.html"><button>Open</button></a>
-    </div>
+    <!-- Step 3 -->
+    <section id="step-3" class="flow-section hidden">
+      <div class="card" id="pipeline-progress">
+        <p style="margin:0;"><span class="spinner"></span>Analyzing fit, writing your cover letter, and building your interview plan — this calls the LLM a few times, so it can take 20-40 seconds…</p>
+      </div>
+      <div class="card hidden" id="pipeline-result"></div>
+    </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="js/api.js"></script>
-  <script>
-    requireAuth();
-    renderNav();
-  </script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>
