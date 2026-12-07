@@ -5,19 +5,20 @@ The planner combines:
 - persistent user memory
 - historical skill gaps
 - previous interview performance
-- relevant career RAG resources
 
-This allows the generated plan to adapt to the individual user instead
-of producing generic interview preparation advice.
+Deliberately does not depend on career_rag: RAG-grounded planning is a
+possible later enhancement, not a dependency of the core agent loop. This
+allows the generated plan to adapt to the individual user instead of
+producing generic interview preparation advice.
 """
 
 import json
+from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from app.llm.client import complete
+from app.llm.groq_client import complete
 from app.memory.context_builder import get_user_memory_context
-from app.career_rag.retriever import retrieve_relevant_chunks
 from app.interview_agent.prompts import PLAN_GENERATION_PROMPT
 
 
@@ -26,12 +27,15 @@ def build_plan(
     user_id: int,
     target_role: str,
     days: int,
+    job_description: Optional[str] = None,
 ) -> dict:
     """
     Generate a personalized interview-preparation plan.
 
-    Persistent memory gives the planner historical context, while RAG
-    provides relevant external study material.
+    Persistent memory gives the planner historical context (recurring
+    skill gaps, past weak answers) to personalize the plan. When
+    job_description is given, the plan targets that specific job's stated
+    requirements instead of just a generic role name.
     """
 
     memory_context = get_user_memory_context(
@@ -39,25 +43,13 @@ def build_plan(
         user_id=user_id,
     )
 
-    resource_hints = retrieve_relevant_chunks(
-        f"interview prep for {target_role}",
-        top_k=3,
-    )
-
-    resources_text = (
-        "\n---\n".join(resource_hints)
-        if resource_hints
-        else "No relevant resources found."
-    )
+    job_section = f"\nSPECIFIC JOB REQUIREMENTS:\n{job_description}\n" if job_description else ""
 
     user_prompt = f"""
 TARGET ROLE: {target_role}
 AVAILABLE DAYS: {days}
-
+{job_section}
 {memory_context}
-
-## Relevant Study Resources
-{resources_text}
 
 Generate a personalized interview-preparation plan for this candidate.
 """

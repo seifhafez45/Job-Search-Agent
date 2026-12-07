@@ -13,7 +13,9 @@ router = APIRouter()
 
 @router.post("/start")
 def start(payload: StartPlanRequest, db: Session = Depends(get_db), user=Depends(get_current_user)):
-    session = agent_state.start_session(db, user.id, payload.target_role, payload.days)
+    session = agent_state.start_session(
+        db, user.id, payload.target_role, payload.days, payload.job_description
+    )
     return {"session_id": session.id, "plan": session.plan_json}
 
 
@@ -25,6 +27,16 @@ def next_question(session_id: int, db: Session = Depends(get_db), user=Depends(g
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"question": agent_state.get_next_question(db, session)}
+
+
+@router.get("/{session_id}/resources")
+def resources(session_id: int, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    session = db.query(PracticeSession).filter(
+        PracticeSession.id == session_id, PracticeSession.user_id == user.id
+    ).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return agent_state.get_current_topic_resources(session)
 
 
 @router.post("/answer", response_model=ScoredFeedback)

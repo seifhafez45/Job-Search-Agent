@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     llm_model: str = "openai/gpt-oss-20b"
     tavily_api_key: str
 
+    # Used only by app/llm/groq_client.py (interview_agent + career_rag's own
+    # scoped client). Optional: falls back to llm_model if unset.
+    groq_model: str = ""
+
     job_api_base_url: str = "https://api.adzuna.com/v1/api/jobs"
     job_api_app_id: str = ""
     job_api_key: str = ""  # Adzuna app_key

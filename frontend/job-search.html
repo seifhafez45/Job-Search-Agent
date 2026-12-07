@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Search — Job Search Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <h1>Job Search</h1>
+    <p class="subtitle">Search real job postings (via the Adzuna API).</p>
+
+    <div class="card">
+      <form id="search-form">
+        <label for="keyword">Keyword *</label>
+        <input type="text" id="keyword" placeholder="e.g. backend developer" required minlength="2" />
+
+        <label for="location">Location</label>
+        <input type="text" id="location" placeholder="e.g. London" />
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="remote" />
+          <label for="remote">Remote only</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="full-time" />
+          <label for="full-time">Full-time only</label>
+        </div>
+
+        <details style="margin-top: 14px;">
+          <summary style="cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted);">
+            Advanced filters
+          </summary>
+          <label for="results-per-page">Results per page</label>
+          <input type="number" id="results-per-page" value="20" min="1" max="50" />
+          <label for="date-posted">Posted within (days)</label>
+          <input type="number" id="date-posted" min="1" max="90" placeholder="leave blank for any time" />
+        </details>
+
+        <button type="submit" id="submit-btn">Search</button>
+      </form>
+      <div id="msg" class="msg hidden"></div>
+    </div>
+
+    <div id="results"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/job-search.js"></script>
+</body>
+</html>
